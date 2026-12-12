@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'theme/app_theme.dart';
 import 'pages/home_page.dart';
 import 'services/bluetooth_service.dart';
+import 'services/update_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,9 +15,10 @@ void main() async {
     debugPrint("[ENV] Aviso: Não foi possível carregar o arquivo .env ($e). Usando valores padrão.");
   }
 
-  // Initialize Bluetooth service and load saved settings
+  // Initialize Bluetooth and GitHub update services
   final bluetoothService = BluetoothService();
   await bluetoothService.init();
+  await UpdateService().init();
 
   runApp(const MyApp());
 }

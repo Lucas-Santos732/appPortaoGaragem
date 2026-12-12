@@ -26,7 +26,12 @@ class BluetoothConnectionReceiver : BroadcastReceiver() {
                 intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
             }
 
-            val deviceName = device?.name ?: ""
+            val deviceName = try {
+                device?.name ?: ""
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Permissão BLUETOOTH_CONNECT ainda não concedida para ler nome do dispositivo: ${e.message}")
+                return
+            }
             Log.d(TAG, "Conectado ao dispositivo Bluetooth: $deviceName")
 
             // Access Flutter's SharedPreferences
@@ -100,6 +105,10 @@ class BluetoothConnectionReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .build()
 
-        notificationManager.notify(NOTIFICATION_ID, notification)
+        try {
+            notificationManager.notify(NOTIFICATION_ID, notification)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Sem permissão POST_NOTIFICATIONS para exibir notificação: ${e.message}")
+        }
     }
 }
